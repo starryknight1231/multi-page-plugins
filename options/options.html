@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>插件配置</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="options-page">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">MultiPage Plugins</p>
+          <h1>插件配置</h1>
+          <p class="subtitle">
+            导入、导出并维护 CPA、cf-tempmail 和插件默认配置。长期配置统一存到
+            <code>chrome.storage.local</code>。
+          </p>
+        </div>
+        <div class="header-actions">
+          <input id="import-file" type="file" accept="application/json,.json" hidden />
+          <button id="btn-import" class="btn btn-outline" type="button">导入 JSON</button>
+          <button id="btn-export" class="btn btn-outline" type="button">导出 JSON</button>
+          <button id="btn-reset-config" class="btn btn-muted" type="button">恢复默认</button>
+          <button id="btn-save" class="btn btn-primary" type="button">保存配置</button>
+        </div>
+      </header>
+
+      <div id="status-banner" class="status-banner">正在读取配置...</div>
+
+      <nav class="tabs" aria-label="配置页标签">
+        <button
+          id="tab-config"
+          class="tab-button"
+          type="button"
+          data-tab-target="config"
+          aria-selected="true"
+        >
+          配置
+        </button>
+        <button
+          id="tab-guide"
+          class="tab-button"
+          type="button"
+          data-tab-target="guide"
+          aria-selected="false"
+        >
+          使用教程
+        </button>
+      </nav>
+
+      <section id="panel-config" class="tab-panel" data-tab-panel="config">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <p class="label">CPA 配置</p>
+              <h2>地址池</h2>
+            </div>
+            <button id="btn-add-cpa-endpoint" class="btn btn-outline btn-sm" type="button">
+              新增地址
+            </button>
+          </div>
+          <div id="cpa-endpoints-list" class="stack"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <p class="label">CF TempMail</p>
+              <h2>邮箱服务配置</h2>
+            </div>
+          </div>
+          <div class="grid two-col">
+            <label class="field">
+              <span>CF 邮箱地址</span>
+              <input id="input-cf-worker-domain" type="text" placeholder="temp-mail.example.com" />
+            </label>
+            <label class="field">
+              <span>CF 邮箱密码</span>
+              <input id="input-cf-admin-password" type="password" placeholder="管理员密码" />
+            </label>
+          </div>
+          <label class="field">
+            <span>后缀列表</span>
+            <textarea
+              id="textarea-cf-email-domains"
+              rows="4"
+              placeholder="每行一个后缀，例如&#10;mail.example.com&#10;mail2.example.com"
+            ></textarea>
+          </label>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <p class="label">Defaults</p>
+              <h2>插件默认配置</h2>
+            </div>
+          </div>
+          <div class="grid two-col">
+            <label class="field">
+              <span>默认 CPA 地址</span>
+              <input id="input-default-selected-cpa-base-url" type="text" placeholder="https://example.com" />
+            </label>
+            <label class="field">
+              <span>默认 CPA 管理密钥</span>
+              <input id="input-default-selected-cpa-token" type="password" placeholder="默认管理密钥" />
+            </label>
+            <label class="field">
+              <span>每个 CPA 运行次数</span>
+              <input id="input-default-run-count-per-cpa" type="number" min="1" step="1" />
+            </label>
+            <label class="field">
+              <span>默认邮箱服务</span>
+              <select id="select-default-mail-provider">
+                <option value="163">163</option>
+                <option value="qq">QQ</option>
+                <option value="inbucket">Inbucket</option>
+                <option value="cf-tempmail">cf-tempmail</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>默认 CF 后缀</span>
+              <input id="input-default-selected-cf-domain" type="text" placeholder="mail.example.com" />
+            </label>
+            <label class="field">
+              <span>CF 域名轮换</span>
+              <select id="select-default-cf-domain-rotation-mode">
+                <option value="none">不轮换</option>
+                <option value="per_success">每成功一次轮换</option>
+                <option value="per_cpa_switch">每切换一个 CPA 轮换</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>CF 子域名邮箱</span>
+              <input
+                id="input-default-enable-cf-tempmail-subdomain"
+                type="checkbox"
+              />
+            </label>
+            <label class="field">
+              <span>验证码等待秒数</span>
+              <input id="input-default-verification-delay" type="number" min="1" step="1" />
+            </label>
+            <label class="field">
+              <span>Inbucket 主机</span>
+              <input id="input-default-inbucket-host" type="text" placeholder="https://inbucket.example.com" />
+            </label>
+            <label class="field">
+              <span>Inbucket 邮箱名</span>
+              <input id="input-default-inbucket-mailbox" type="text" placeholder="bot001" />
+            </label>
+            <label class="field">
+              <span>自定义密码</span>
+              <input id="input-default-custom-password" type="text" placeholder="留空表示执行时自动生成" />
+            </label>
+          </div>
+          <div class="checks">
+            <label class="check">
+              <input id="input-default-auto-rotate-cpa" type="checkbox" />
+              <span>自动轮换 CPA（至少两个已保存地址时生效）</span>
+            </label>
+            <label class="check">
+              <input id="input-default-enable-resend" type="checkbox" />
+              <span>首轮等码时先重新获取验证码</span>
+            </label>
+            <label class="check">
+              <input id="input-default-auto-skip" type="checkbox" />
+              <span>自动运行遇错时直接开启下一轮</span>
+            </label>
+          </div>
+        </section>
+      </section>
+
+      <section id="panel-guide" class="tab-panel" data-tab-panel="guide" hidden>
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <p class="label">Guide</p>
+              <h2>快速开始</h2>
+            </div>
+          </div>
+          <ol class="guide-steps">
+            <li>在 <code>chrome://extensions/</code> 打开开发者模式并加载本插件目录。</li>
+            <li>先打开配置页，填好 CPA 地址池、cf-tempmail 或默认邮箱服务。</li>
+            <li>回到侧边栏，确认当前 CPA 地址、邮箱、密码和验证码策略。</li>
+            <li>推荐先单步跑到步骤 4，确认验证码链路稳定，再用 Auto。</li>
+          </ol>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <p class="label">Setup</p>
+              <h2>配置页怎么填</h2>
+            </div>
+          </div>
+          <div class="guide-grid">
+            <article class="guide-block">
+              <h3>CPA 地址池</h3>
+              <p>每项都要同时填写 <code>baseUrl</code> 和管理密钥。适合你有多个 CPA 面板时统一维护。</p>
+            </article>
+            <article class="guide-block">
+              <h3>cf-tempmail</h3>
+              <p>填写 <code>workerDomain</code>、后缀列表和管理员密码。密码填明文，保存时会自动转成 base64。</p>
+            </article>
+            <article class="guide-block">
+              <h3>默认配置</h3>
+              <p>这里决定侧边栏初始值，包括默认 CPA、每个 CPA 运行次数、自动轮换 CPA、CF 域名轮换、CF 子域名邮箱、验证码等待秒数、是否首轮重发等。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <p class="label">Sidebar</p>
+              <h2>侧边栏怎么用</h2>
+            </div>
+          </div>
+          <ul class="guide-list">
+            <li>CPA 地址支持手动填写，也支持从“已保存”下拉选择。</li>
+            <li>管理密钥可以直接手填；如果下拉命中已保存地址，会自动带出密钥。</li>
+            <li>右上角运行次数是“每个 CPA 跑几次”，不是总次数。</li>
+            <li>邮箱服务支持 QQ、163、Inbucket、cf-tempmail。</li>
+            <li>启用 cf-tempmail 时，步骤 3 可点击“创建”邮箱，步骤 4/7 直接走 API 取码。</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <p class="label">Flow</p>
+              <h2>9 步流程说明</h2>
+            </div>
+          </div>
+          <ol class="guide-steps">
+            <li>步骤 1 获取 CPA OAuth 链接。</li>
+            <li>步骤 2 打开注册页。</li>
+            <li>步骤 3 填邮箱和密码。</li>
+            <li>步骤 4 获取注册验证码。</li>
+            <li>步骤 5 填姓名和生日/年龄。</li>
+            <li>步骤 6 重新走 OAuth 登录。</li>
+            <li>步骤 7 获取登录验证码。</li>
+            <li>步骤 8 自动处理授权确认页。</li>
+            <li>步骤 9 回到 CPA 面板校验回调。</li>
+          </ol>
+          <p class="guide-note">有些账号在步骤 5 后会直接进入授权确认页，这时流程会跳过步骤 6 和步骤 7。</p>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <p class="label">Mail</p>
+              <h2>邮箱服务说明</h2>
+            </div>
+          </div>
+          <ul class="guide-list">
+            <li><strong>QQ / 163</strong>：直接轮询网页邮箱。</li>
+            <li><strong>Inbucket</strong>：用配置的 host + mailbox 访问收件箱页面。</li>
+            <li><strong>cf-tempmail</strong>：通过 API 创建地址、轮询邮件、成功或最终失败后自动删除地址。</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <p class="label">Automation</p>
+              <h2>Auto 模式与验证码等待</h2>
+            </div>
+          </div>
+          <ul class="guide-list">
+            <li>默认会等待设定秒数后直接取码，不会先点“重新发送电子邮件”。</li>
+            <li>只有勾选“首轮等码时先重新获取验证码”后，才会按设定秒数冷却后再触发重发。</li>
+            <li>如果 Duck 邮箱自动获取失败，Auto 会暂停，等你补邮箱再继续。</li>
+            <li>开启自动轮换 CPA 后，只有已保存 CPA 地址超过 1 个才会按顺序切换，每个 CPA 都会独立跑满当前次数。</li>
+            <li>CF 域名轮换只有在邮箱服务选择 cf-tempmail 时才生效，可选不轮换、每成功一次轮换、每切换一个 CPA 轮换。</li>
+            <li>开启 CF 子域名邮箱后，创建地址会按 <code>word.&lt;基础后缀&gt;</code> 生成，其中 <code>word</code> 来自内置 3-6 字符英文单词词库。</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <p class="label">FAQ</p>
+              <h2>常见问题与排错</h2>
+            </div>
+          </div>
+          <ul class="guide-list">
+            <li>如果步骤 8 经常挂，优先看授权页 DOM 和 debugger 是否还能附加。</li>
+            <li>如果 cf-tempmail 取码异常，先检查后缀、管理员密码和邮件正文是否包含正确验证码。</li>
+            <li>如果 CPA 面板打不开或按钮找不到，先确认面板地址是否仍然是 <code>/management.html#/oauth</code>。</li>
+            <li>遇到问题先看侧边栏日志，再看 Service Worker 控制台。</li>
+          </ul>
+        </section>
+      </section>
+    </main>
+
+    <script src="options.js"></script>
+  </body>
+</html>
